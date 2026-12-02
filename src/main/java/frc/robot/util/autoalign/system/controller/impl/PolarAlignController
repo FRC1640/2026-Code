@@ -51,7 +51,6 @@ public ChassisSpeeds calculate(ChassisSpeeds measuredSpeeds){
     Translation2d translation = target.getTranslation().minus(robot.getTranslation());
     double r = translation.getNorm();
     Rotation2d theta = translation.getAngle();
-
     Rotation2d entryAngle = target.getRotation().plus(entryOffset);
 
     double velocity_r = R_PID.calculate(r, 0);
@@ -71,8 +70,8 @@ public ChassisSpeeds calculate(ChassisSpeeds measuredSpeeds){
     double sin_theta = Math.sin(theta.getRadians());
     double xSpeed = velocity_r * cos_theta - velocity_theta * sin_theta; 
     double ySpeed = velocity_r * sin_theta + velocity_theta * cos_theta;
-    double rotationalOutput = ROTATION_PID.calculate(robot.getRotation().minus(target.getRotation()).getRadians(), 0);
 
+    double rotationalOutput = ROTATION_PID.calculate(robot.getRotation().minus(target.getRotation()).getRadians(), 0);
     rotationalOutput = MathUtil.clamp(rotationalOutput, -1, 1);
     rotationalOutput = MathUtil.applyDeadband(rotationalOutput, ROTATION_DEADBAND);
     rotationalOutput *= DriveConstants.maxOmega;
