@@ -38,7 +38,7 @@ public class ModuleIOSim implements ModuleIO {
 
   public ModuleIOSim(ModuleInfo id) {
     drivePID = RobotPIDConstants.constructPID(RobotPIDConstants.drivePid, "drivePID" + id.id.toString());
-    driveFF = RobotPIDConstants.constructFFSimpleMotor(RobotPIDConstants.driveFF, "driveFF" + id.id.toString());
+    driveFF = RobotPIDConstants.constructFFSimpleMotor(id.driveFF, "driveFF" + id.id.toString());
     steerPID = RobotPIDConstants.constructPID(RobotPIDConstants.steerPid, "steerPID" + id.id.toString());
     steerFF = RobotPIDConstants.constructFFSimpleMotor(id.steerFF, "steerFF" + id.id.toString());
     DCMotor driveGearbox = DCMotor.getNeoVortex(1);
