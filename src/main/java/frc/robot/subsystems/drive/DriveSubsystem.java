@@ -163,8 +163,6 @@ public class DriveSubsystem extends SubsystemPlatform {
 
     Logger.recordOutput("Subsystems/Drive/totalDriveCurrent", totalDriveCurrent);
     Logger.recordOutput("Subsystems/Drive/totalSteerCurrent", totalSteerCurrent);
-    // Logger.recordOutput("Drive/SwerveChassisSpeeds/Measured/vR",
-    //     Math.hypot(getChassisSpeeds().vxMetersPerSecond, getChassisSpeeds().vyMetersPerSecond));
   }
 
   private void stop() {

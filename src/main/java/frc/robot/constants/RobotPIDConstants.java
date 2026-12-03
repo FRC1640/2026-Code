@@ -22,7 +22,11 @@ public class RobotPIDConstants {
   ---------------*/
 
   public static final PIDConstants drivePid = new PIDConstants(0.17189, 0.0, 0);
-  public static final FeedForwardConstants driveFF = new FeedForwardConstants(0.12506, 2.625, 0.207);
+  // public static final FeedForwardConstants driveFF = new
+  // FeedForwardConstants(0.12506, 2.625, 0.207);
+  public static final FeedForwardConstants[] driveFFs = new FeedForwardConstants[]{
+      new FeedForwardConstants(0.036596, 2.6408, 0.24243), new FeedForwardConstants(0.026781, 2.639, 0.25403),
+      new FeedForwardConstants(0.055722, 2.5707, 0.1734), new FeedForwardConstants(0.034155, 2.6023, 0.24384)};
   public static final PIDConstants steerPid = new PIDConstants(0.725, 0.0, 0.005);
   // TODO deux
   public static final FeedForwardConstants[] steerFFs = new FeedForwardConstants[]{
