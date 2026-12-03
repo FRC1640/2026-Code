@@ -33,7 +33,6 @@ import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.RunCommand;
-import edu.wpi.first.wpilibj2.command.Subsystem;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.robot.Robot;
@@ -309,12 +308,6 @@ public class DriveSubsystem extends SubsystemPlatform {
     for (int i = 0; i < 4; i++) {
       modules[i].setDriveVoltage(voltage);
     }
-  }
-
-  public Command driveVoltageCommand(double voltage) {
-    return run(() -> setDriveVoltages(voltage))
-        .alongWith(new RunCommand(() -> setSteerPosition(new Rotation2d()), new Subsystem[0]))
-        .finallyDo(() -> stop());
   }
 
   public Command setSteerPositionCommand(Rotation2d rotation2d) {
