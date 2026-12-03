@@ -15,81 +15,86 @@ import frc.robot.subsystems.drive.DriveConstants;
 import frc.robot.util.autoalign.system.controller.AlignControllerBase;
 import frc.robot.util.autoalign.system.eventshandler.events.ECompleteReachPoint;
 import frc.robot.util.autoalign.system.pointprovider.IAlignPointProvider;
+
 public class PolarAlignController extends AlignControllerBase {
     private final PIDController R_PID;
     private final PIDController THETA_PID;
     private final PIDController ROTATION_PID;
 
     private final SlewRateLimiter R_SLEW_RATE_LIMITER;
-    private final SlewRateLimiter THETA_SLEW_RATE_LIMITER;
+    private final SlewRateLimiter TANGENTIAL_SLEW_RATE_LIMITER;
     private final double maxAccelerationMetersPerSecondSquared = 3;
 
     private final double OUTPUT_DEADBAND = 0.1;
     private final double TRANSLATION_DEADBAND = 0.1;
     private final double ROTATION_DEADBAND = Units.degreesToRadians(5);
 
-    private Rotation2d entryOffset;
+    private Supplier<Rotation2d> entryAngle;
 
-    public PolarAlignController(IAlignPointProvider pointProvider, Rotation2d entryOffset) {
+    public PolarAlignController(IAlignPointProvider pointProvider, Supplier<Rotation2d> entryAngle) {
         super(pointProvider);
-        this.entryOffset = entryOffset;
+        this.entryAngle = entryAngle;
         R_PID = RobotPIDConstants.constructPID(new PIDConstants(0, 0, 0));
         THETA_PID = RobotPIDConstants.constructPID(new PIDConstants(0, 0, 0));
+        THETA_PID.enableContinuousInput(-Math.PI, Math.PI);
         ROTATION_PID = RobotPIDConstants.constructPID(new PIDConstants(0, 0, 0));
         // re0 this, not tuned
 
         R_SLEW_RATE_LIMITER = new SlewRateLimiter(maxAccelerationMetersPerSecondSquared);
-        THETA_SLEW_RATE_LIMITER = new SlewRateLimiter(maxAccelerationMetersPerSecondSquared);
+        TANGENTIAL_SLEW_RATE_LIMITER = new SlewRateLimiter(maxAccelerationMetersPerSecondSquared);
         getListenerManager().registerEventTrigger(()-> isFinished(), new ECompleteReachPoint());
-}
+    }
 
-@Override
-public ChassisSpeeds calculate(ChassisSpeeds measuredSpeeds){
-    Pose2d robot = pointProvider.getRobotPose();
-    Pose2d target = pointProvider.getTargetPose();
+    @Override
+    public ChassisSpeeds calculate(ChassisSpeeds measuredSpeeds){
+        Pose2d robot = pointProvider.getRobotPose();
+        Pose2d target = pointProvider.getTargetPose();
 
-    Translation2d translation = target.getTranslation().minus(robot.getTranslation());
-    double r = translation.getNorm();
-    Rotation2d theta = translation.getAngle();
-    Rotation2d entryAngle = target.getRotation().plus(entryOffset);
+        Translation2d translation = target.getTranslation().minus(robot.getTranslation());
+        double r = translation.getNorm();
+        Rotation2d theta = translation.getAngle();
+        Rotation2d entryAngle = this.entryAngle.get();
 
-    double velocity_r = R_PID.calculate(r, 0);
-    velocity_r = MathUtil.clamp(velocity_r, -1, 1);
-    velocity_r = MathUtil.applyDeadband(velocity_r, OUTPUT_DEADBAND);
-    velocity_r *= DriveConstants.maxSpeed;
-    velocity_r = R_SLEW_RATE_LIMITER.calculate(velocity_r);
+        double vR = -R_PID.calculate(r, 0);
+        vR = MathUtil.clamp(vR, -1, 1);
+        vR = MathUtil.applyDeadband(vR, OUTPUT_DEADBAND);
 
-    THETA_PID.enableContinuousInput(-Math.PI, Math.PI);
-    double velocity_theta = THETA_PID.calculate(theta.getRadians(), entryAngle.getRadians()) * r;
-    velocity_theta = MathUtil.clamp(velocity_theta, -1, 1);
-    velocity_theta = MathUtil.applyDeadband(velocity_theta, OUTPUT_DEADBAND);
-    velocity_theta *= DriveConstants.maxSpeed;
-    velocity_theta = THETA_SLEW_RATE_LIMITER.calculate(velocity_theta);
+        double vT = THETA_PID.calculate(theta.getRadians(), entryAngle.getRadians()) * r;
+        vT = MathUtil.clamp(vT, -1, 1);
+        vT = MathUtil.applyDeadband(vT, OUTPUT_DEADBAND);
 
-    double cos_theta = Math.cos(theta.getRadians());
-    double sin_theta = Math.sin(theta.getRadians());
-    double xSpeed = velocity_r * cos_theta - velocity_theta * sin_theta; 
-    double ySpeed = velocity_r * sin_theta + velocity_theta * cos_theta;
+        vR /= Math.hypot(vR, vT);
+        vT /= Math.hypot(vR, vT);
 
-    double rotationalOutput = ROTATION_PID.calculate(robot.getRotation().minus(target.getRotation()).getRadians(), 0);
-    rotationalOutput = MathUtil.clamp(rotationalOutput, -1, 1);
-    rotationalOutput = MathUtil.applyDeadband(rotationalOutput, ROTATION_DEADBAND);
-    rotationalOutput *= DriveConstants.maxOmega;
+        vR *= DriveConstants.maxSpeed;
+        vR = R_SLEW_RATE_LIMITER.calculate(vR);
+        vT *= DriveConstants.maxSpeed;
+        vT = TANGENTIAL_SLEW_RATE_LIMITER.calculate(vT);
 
-    return new ChassisSpeeds(xSpeed, ySpeed, rotationalOutput);
-}
+        double cos = Math.cos(theta.getRadians());
+        double sin = Math.sin(theta.getRadians());
+        double xSpeed = vR * cos - vT * sin;
+        double ySpeed = vR * sin + vT * cos;
 
-@Override
-public boolean isAligning() {
-    return !isFinished();
-}
+        double rotationalOutput = ROTATION_PID.calculate(robot.getRotation().minus(target.getRotation()).getRadians(), 0);
+        rotationalOutput = MathUtil.clamp(rotationalOutput, -1, 1);
+        rotationalOutput = MathUtil.applyDeadband(rotationalOutput, ROTATION_DEADBAND);
+        rotationalOutput *= DriveConstants.maxOmega;
 
-public boolean isFinished() {
-    return pointProvider.getRobotPose().getTranslation()
-    .getDistance(pointProvider.getTargetPose()
-    .getTranslation()) < TRANSLATION_DEADBAND 
-    && Math.abs(pointProvider.getRobotPose().getRotation()
-    .minus(pointProvider.getTargetPose().getRotation())
-    .getRadians()) < ROTATION_DEADBAND;
-}
+        return new ChassisSpeeds(xSpeed, ySpeed, rotationalOutput);
+    }
+
+    @Override
+    public boolean isAligning() {
+        return !isFinished();
+    }
+
+    public boolean isFinished() {
+        return pointProvider.getRobotPose().getTranslation()
+            .getDistance(pointProvider.getTargetPose().getTranslation())
+                < TRANSLATION_DEADBAND 
+            && Math.abs(pointProvider.getRobotPose().getRotation()
+                .minus(pointProvider.getTargetPose().getRotation())
+                    .getRadians()) < ROTATION_DEADBAND;
+    }
 }
