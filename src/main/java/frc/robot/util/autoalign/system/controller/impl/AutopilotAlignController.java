@@ -26,7 +26,7 @@ public class AutopilotAlignController extends AlignControllerBase {
     this.controller = RobotPIDConstants.constructPID(RobotPIDConstants.autopilotTurnPID);
     this.controller.enableContinuousInput(0, 2 * Math.PI);
     target = new APTarget(pointProvider.getTargetPose());
-    getListenerManager().registerEventTrigger(() -> isComplete(), new ECompleteReachPoint());
+    getTriggerEventManager().registerEventTrigger(() -> isComplete(), () -> new ECompleteReachPoint());
   }
 
   @Override

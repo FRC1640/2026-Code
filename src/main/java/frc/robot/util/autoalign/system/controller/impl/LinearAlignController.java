@@ -33,7 +33,7 @@ public class LinearAlignController extends AlignControllerBase {
     ROTATION_PID = RobotPIDConstants.constructPID(new PIDConstants(0.5, 0.001, 0.0001));
 
     ACCEL_LIMITER = new SlewRateLimiter(maxAccelerationMetersPerSecondSquared);
-    getListenerManager().registerEventTrigger(() -> isFinished(), new ECompleteReachPoint());
+    getTriggerEventManager().registerEventTrigger(() -> isFinished(), () -> new ECompleteReachPoint());
   }
 
   @Override
