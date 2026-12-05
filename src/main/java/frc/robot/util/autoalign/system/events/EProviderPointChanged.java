@@ -1,7 +1,7 @@
 package frc.robot.util.autoalign.system.events;
 
 import edu.wpi.first.math.geometry.Pose2d;
-import frc.robot.util.eventbus.events.IEvent;
+import frc.robot.lib.eventlib.IEvent;
 
 public class EProviderPointChanged implements IEvent {
     public final Pose2d current;
