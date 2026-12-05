@@ -62,10 +62,10 @@ public class EventBus {
   public <E extends IEvent> EventBus unregisterListener(Class<E> eventClass, IEventListener<E> listener) {
     EventHandler<E> handler = getHandler(eventClass);
 
-    if (handler == null) {
-      return this;
+    if (handler != null) {
+      handler.remove(listener);
     }
-    handler.remove(listener);
+
     return this;
   }
 
