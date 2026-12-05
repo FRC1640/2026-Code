@@ -48,7 +48,6 @@ public class EventBus {
     if (handler == null) {
       addEvent(new EventHandler<>(eventClass));
     }
-    handler = getHandler(eventClass);
     handler.add(listener);
     return this;
   }
