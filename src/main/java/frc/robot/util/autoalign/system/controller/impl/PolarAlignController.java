@@ -15,7 +15,7 @@ import edu.wpi.first.math.util.Units;
 import frc.robot.constants.RobotPIDConstants;
 import frc.robot.subsystems.drive.DriveConstants;
 import frc.robot.util.autoalign.system.controller.AlignControllerBase;
-import frc.robot.util.autoalign.system.eventshandler.events.ECompleteReachPoint;
+import frc.robot.util.autoalign.system.events.ECompleteReachPoint;
 import frc.robot.util.autoalign.system.pointprovider.IAlignPointProvider;
 
 public class PolarAlignController extends AlignControllerBase {
@@ -44,7 +44,7 @@ public class PolarAlignController extends AlignControllerBase {
 
         R_SLEW_RATE_LIMITER = new SlewRateLimiter(maxAccelerationMetersPerSecondSquared);
         TANGENTIAL_SLEW_RATE_LIMITER = new SlewRateLimiter(maxAccelerationMetersPerSecondSquared);
-        getListenerManager().registerEventTrigger(()-> isFinished(), new ECompleteReachPoint());
+        triggerEventManager.registerEventTrigger(()-> isFinished(), () -> new ECompleteReachPoint());
     }
 
     @Override
