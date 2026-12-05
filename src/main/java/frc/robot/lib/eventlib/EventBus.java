@@ -27,7 +27,6 @@ public class EventBus {
     if (handler == null) {
       addEvent(new EventHandler<>(event.getClass()));
     }
-    handler = (EventHandler<E>) getHandler(event.getClass());
     handler.fire(event);
   }
 
@@ -66,7 +65,6 @@ public class EventBus {
     if (handler == null) {
       return this;
     }
-    handler = getHandler(eventClass);
     handler.remove(listener);
     return this;
   }
@@ -97,6 +95,6 @@ public class EventBus {
 
   @SuppressWarnings("unchecked")
   private <E extends IEvent> EventHandler<E> getHandler(Class<E> eventClass) {
-    return (EventHandler<E>) events.get(eventClass);
+    return (EventHandler<E>) events.computeIfAbsent(eventClass, (e) -> new EventHandler<E>(eventClass));
   }
 }
