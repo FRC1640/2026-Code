@@ -1,5 +1,7 @@
 package frc.robot.util.autoalign.system.controller.impl;
 
+import java.util.function.Supplier;
+
 import com.pathplanner.lib.config.PIDConstants;
 
 import edu.wpi.first.math.MathUtil;
