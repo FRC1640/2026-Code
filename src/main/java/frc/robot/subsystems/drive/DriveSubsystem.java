@@ -304,6 +304,12 @@ public class DriveSubsystem extends SubsystemPlatform {
     }
   }
 
+  private void setDriveVoltages(double voltage) {
+    for (int i = 0; i < 4; i++) {
+      modules[i].setDriveVoltage(voltage);
+    }
+  }
+
   public Command setSteerPositionCommand(Rotation2d rotation2d) {
     return new RunCommand(() -> setSteerPosition(rotation2d)).until(() -> areModulesAtRotations(rotation2d))
         .andThen(() -> setSteerVoltages(0));
