@@ -64,9 +64,10 @@ public class PolarAlignController extends AlignControllerBase {
         double vT = THETA_PID.calculate(theta.getRadians(), entryAngle.getRadians()) * r;
         vT = MathUtil.clamp(vT, -1, 1);
         vT = MathUtil.applyDeadband(vT, OUTPUT_DEADBAND);
-
-        vR /= Math.hypot(vR, vT);
-        vT /= Math.hypot(vR, vT);
+        
+        double mag = Math.hypot(vR, vT);
+        vR /= mag;
+        vT /= mag;
 
         vR *= DriveConstants.maxSpeed;
         vR = R_SLEW_RATE_LIMITER.calculate(vR);
