@@ -54,7 +54,7 @@ public interface ODCameraPhoton {
         objectPoses.add(objectPose);
         photonObjects.add(new PhotonObjectDetected(objectPose, target.getDetectedObjectClassID(),
             target.getDetectedObjectConfidence(), target.getPitch(), target.getYaw(), target.getSkew(),
-            target.getArea()));
+            target.getArea(), result.getTimestampSeconds()));
       }
     }
     return photonObjects;

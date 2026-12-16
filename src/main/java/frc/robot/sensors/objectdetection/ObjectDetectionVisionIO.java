@@ -23,16 +23,17 @@ public interface ObjectDetectionVisionIO {
     return switch (Robot.getMode()) {
       case REAL -> new ObjectDetectionVisionIOPhoton(
           ObjectDetectionUtils.getPhotonRealCamerasFromConstants(constants), robotPose);
-      case SIM -> new ObjectDetectionVisionIOSim(ObjectDetectionUtils.getPhotonSimCamerasFromConstants(constants),
-          robotPose);
+      case SIM -> {
+        if (ObjectDetectionConstants.PHOTON_SIM_SOURCE == PhotonCameraSourceMode.RUBIKPI) {
+          yield new ObjectDetectionVisionIOPhoton(ObjectDetectionUtils.getPhotonRealCamerasFromConstants(constants), robotPose);
+        }
+        else {
+          yield new ObjectDetectionVisionIOSim(ObjectDetectionUtils.getPhotonSimCamerasFromConstants(constants), robotPose);
+        }
+      }
       case REPLAY -> new ObjectDetectionVisionIO() {
 
       };
     };
-  }
-  public static ObjectDetectionVisionIO getObjectDetectionRealIO(List<ObjectDetectionCameraConstant> constants,
-      Supplier<Pose2d> robotPose) {
-    return new ObjectDetectionVisionIOPhoton(
-          ObjectDetectionUtils.getPhotonRealCamerasFromConstants(constants), robotPose);
   }
 }
