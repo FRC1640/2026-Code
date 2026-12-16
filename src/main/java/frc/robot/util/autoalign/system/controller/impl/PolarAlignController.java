@@ -36,10 +36,10 @@ public class PolarAlignController extends AlignControllerBase {
   public PolarAlignController(IAlignPointProvider pointProvider, Supplier<Rotation2d> entryAngle) {
     super(pointProvider);
     this.entryAngle = entryAngle;
-    R_PID = RobotPIDConstants.constructPID(new PIDConstants(0.25, 0, 0));
-    THETA_PID = RobotPIDConstants.constructPID(new PIDConstants(0.25, 0, 0));
+    R_PID = RobotPIDConstants.constructPID(new PIDConstants(0.5, 0, 0.0001));
+    THETA_PID = RobotPIDConstants.constructPID(new PIDConstants(0.5, 0, 0.0001));
     THETA_PID.enableContinuousInput(-Math.PI, Math.PI);
-    ROTATION_PID = RobotPIDConstants.constructPID(new PIDConstants(0.25, 0, 0));
+    ROTATION_PID = RobotPIDConstants.constructPID(new PIDConstants(0.5, 0, 0.0001));
     // re0 this, not tuned
 
     R_SLEW_RATE_LIMITER = new SlewRateLimiter(maxAccelerationMetersPerSecondSquared);
