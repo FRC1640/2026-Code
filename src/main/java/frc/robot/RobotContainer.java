@@ -42,6 +42,7 @@ import frc.robot.subsystems.climber.ClimberSubsystem;
 import frc.robot.subsystems.drive.DriveConstants;
 import frc.robot.subsystems.drive.DriveSubsystem;
 import frc.robot.subsystems.drive.DriveWeightCommand;
+import frc.robot.subsystems.drive.weights.AutoAlignWeight;
 import frc.robot.subsystems.drive.weights.DriveToPoint;
 import frc.robot.subsystems.drive.weights.JoystickDriveWeight;
 import frc.robot.subsystems.drive.weights.LockToPointWeight;
@@ -54,6 +55,8 @@ import frc.robot.subsystems.shooter.ShooterSubsystem;
 import frc.robot.subsystems.spindexer.SpindexerSubsystem;
 import frc.robot.subsystems.turret.TurretConstants;
 import frc.robot.subsystems.turret.TurretSubsystem;
+import frc.robot.util.autoalign.system.controller.impl.PolarAlignController;
+import frc.robot.util.autoalign.system.pointprovider.impl.SinglePointProvider;
 import frc.robot.util.autonomous.AutonBuilder;
 import frc.robot.util.autonomous.AutonChooser;
 import frc.robot.util.helpers.AllianceManager;
@@ -97,6 +100,9 @@ public class RobotContainer {
   private DriveToPoint driveToPointWeight;
   private ShotCorrectionWeight shotCorrectionWeight;
   private LockToPointWeight lockToPointWeight;
+
+  private AutoAlignWeight polarAlignWeight;
+  private PolarAlignController polarAlignController;
 
   // dashboards
   private SysIdChooser sysIdChooser;
@@ -165,6 +171,11 @@ public class RobotContainer {
         () -> RobotOdometry.instance.getPose("Main"), () -> DistanceManager
             .getNearestPosition(RobotOdometry.instance.getPose("Main"), FieldConstants.allTrenchCenters),
         LockToPointWeight.Y, Math.PI);
+    polarAlignController = new PolarAlignController(
+        new SinglePointProvider(() -> new Pose2d(13, 4, Rotation2d.kZero),
+            () -> RobotOdometry.instance.getPose("Main")),
+        () -> Rotation2d.kZero);
+    polarAlignWeight = new AutoAlignWeight(polarAlignController, driveSubsystem);
     // FieldConstants.blueTrenchCenters, FieldConstants.redTrenchCenters
     // general robot config
     bumpDetector = new BumpDetectorPeriodic(gyro, 3, Units.degreesToRadians(10));
@@ -229,7 +240,7 @@ public class RobotContainer {
             .finallyDo(() -> driveController.setRumble(RumbleType.kBothRumble, 0.0)));
 
     driveController.rightTrigger().whileTrue(shootCommand()).onFalse(robotCommands.finishShootCommand());
-
+    DriveWeightCommand.createWeightTrigger(polarAlignWeight, () -> driveController.y().getAsBoolean());
     // driveController.y()
     // .toggleOnTrue(intakeSubsystem.intakeUpCommand()
     // .until(() ->
