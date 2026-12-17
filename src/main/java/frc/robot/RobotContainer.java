@@ -172,7 +172,7 @@ public class RobotContainer {
             .getNearestPosition(RobotOdometry.instance.getPose("Main"), FieldConstants.allTrenchCenters),
         LockToPointWeight.Y, Math.PI);
     polarAlignController = new PolarAlignController(
-        new SinglePointProvider(() -> new Pose2d(5, 5, Rotation2d.kZero),
+        new SinglePointProvider(() -> new Pose2d(13, 4, Rotation2d.kZero),
             () -> RobotOdometry.instance.getPose("Main")),
         () -> Rotation2d.kZero);
     polarAlignWeight = new AutoAlignWeight(polarAlignController, driveSubsystem);
