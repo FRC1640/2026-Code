@@ -2,6 +2,8 @@ package frc.robot.util.autoalign.system.controller.impl;
 
 import java.util.function.Supplier;
 
+import org.littletonrobotics.junction.Logger;
+
 import com.pathplanner.lib.config.PIDConstants;
 
 import edu.wpi.first.math.MathUtil;
@@ -66,8 +68,7 @@ public class PolarAlignController extends AlignControllerBase {
     vT = MathUtil.applyDeadband(vT, OUTPUT_DEADBAND);
 
     double mag = Math.hypot(vR, vT);
-    vR /= mag;
-    vT /= mag;
+    if(mag > 1) {vT/=mag; vR/=mag;}
 
     vR *= DriveConstants.maxSpeed;
     vR = R_SLEW_RATE_LIMITER.calculate(vR);
@@ -85,8 +86,13 @@ public class PolarAlignController extends AlignControllerBase {
     rotationalOutput = MathUtil.applyDeadband(rotationalOutput, ROTATION_DEADBAND);
     rotationalOutput *= DriveConstants.maxOmega;
 
+    Logger.recordOutput("Dashboard/VT", vT);
+    Logger.recordOutput("Dashboard/VR", vR);
+    Logger.recordOutput("Dashboard/mag", mag);
+
+
     return new ChassisSpeeds(xSpeed, ySpeed, rotationalOutput);
-  }
+    }
 
   @Override
   public boolean isAligning() {
