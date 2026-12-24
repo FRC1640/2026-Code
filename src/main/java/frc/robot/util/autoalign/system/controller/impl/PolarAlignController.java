@@ -34,14 +34,14 @@ public class PolarAlignController extends AlignControllerBase {
   private final double ROTATION_DEADBAND = Units.degreesToRadians(5);
 
   private Supplier<Rotation2d> entryAngle;
-
+ 
   public PolarAlignController(IAlignPointProvider pointProvider, Supplier<Rotation2d> entryAngle) {
     super(pointProvider);
     this.entryAngle = entryAngle;
-    R_PID = RobotPIDConstants.constructPID(new PIDConstants(0.5, 0, 0.0001));
-    THETA_PID = RobotPIDConstants.constructPID(new PIDConstants(0.5, 0, 0.0001));
+    R_PID = RobotPIDConstants.constructPID(new PIDConstants(0.3,0,0.001));
+    THETA_PID = RobotPIDConstants.constructPID(new PIDConstants(0.3,0,0.001));
     THETA_PID.enableContinuousInput(-Math.PI, Math.PI);
-    ROTATION_PID = RobotPIDConstants.constructPID(new PIDConstants(0.5, 0, 0.0001));
+    ROTATION_PID = RobotPIDConstants.constructPID(new PIDConstants(0.3,0,0.001));
     // re0 this, not tuned
 
     R_SLEW_RATE_LIMITER = new SlewRateLimiter(maxAccelerationMetersPerSecondSquared);
@@ -59,6 +59,9 @@ public class PolarAlignController extends AlignControllerBase {
     Rotation2d theta = translation.getAngle();
     Rotation2d entryAngle = this.entryAngle.get();
 
+    Logger.recordOutput("PolarAlignDebug/R", r);
+    Logger.recordOutput("PolarAlignDebug/Theta", theta);
+
     double vR = -R_PID.calculate(r, 0);
     vR = MathUtil.clamp(vR, -1, 1);
     vR = MathUtil.applyDeadband(vR, OUTPUT_DEADBAND);
@@ -68,8 +71,7 @@ public class PolarAlignController extends AlignControllerBase {
     vT = MathUtil.applyDeadband(vT, OUTPUT_DEADBAND);
 
     double mag = Math.hypot(vR, vT);
-    if(mag > 1) {vT/=mag; vR/=mag;}
-
+    
     vR *= DriveConstants.maxSpeed;
     vR = R_SLEW_RATE_LIMITER.calculate(vR);
     vT *= DriveConstants.maxSpeed;
